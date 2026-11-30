@@ -12,6 +12,7 @@ class PauseState(GameState):
 
     def __init__(self, engine: "GameEngine", suspended_play_state: "PlayState") -> None:
         super().__init__(engine)
+        pygame.mixer.music.pause()
         self.suspended_play_state: "PlayState" = suspended_play_state
         self.selected_option: int = 0
         self.options: List[str] = ["Resume", "Quit to Title"]
@@ -55,9 +56,11 @@ class PauseState(GameState):
 
     def resume_game(self) -> None:
         """Restores the active play state."""
+        pygame.mixer.music.unpause()
         self.engine.change_state(self.suspended_play_state)
 
     def return_to_title(self) -> None:
         """Navigates back to TitleState."""
+        pygame.mixer.music.unpause()
         from states.title_state import TitleState
         self.engine.change_state(TitleState(self.engine))

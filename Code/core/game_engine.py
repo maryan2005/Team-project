@@ -1,5 +1,6 @@
-from typing import Optional
 import sys
+from pathlib import Path
+from typing import Optional
 import pygame
 from states.base_state import GameState
 from states.title_state import TitleState
@@ -41,6 +42,11 @@ class GameEngine:
         self.screen = pygame.display.set_mode((self.width, self.height))
         pygame.display.set_caption(self.title)
         self.clock = pygame.time.Clock()
+
+        music_path = Path(__file__).resolve().parents[2] / "Audio" / "royalty-free-8bit.mp3"
+        pygame.mixer.music.load(str(music_path))
+        pygame.mixer.music.set_volume(0.35)
+        pygame.mixer.music.play(-1)
 
         self.settings_manager.load_settings()
         

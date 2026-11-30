@@ -34,6 +34,7 @@ def send_key(engine, key):
 def test_gameplay_flow_clears_line_and_persists_score(game_engine, tmp_path):
     engine = game_engine
     assert isinstance(engine.current_state, TitleState)
+    assert pygame.mixer.music.get_busy()
 
     send_key(engine, pygame.K_RETURN)
     assert isinstance(engine.current_state, DifficultyState)
@@ -53,9 +54,11 @@ def test_gameplay_flow_clears_line_and_persists_score(game_engine, tmp_path):
     send_key(engine, pygame.K_ESCAPE)
     assert isinstance(engine.current_state, PauseState)
     assert engine.current_state.suspended_play_state is play_state
+    assert not pygame.mixer.music.get_busy()
 
     send_key(engine, pygame.K_RETURN)
     assert engine.current_state is play_state
+    assert pygame.mixer.music.get_busy()
 
     # Complete the bottom row with an O piece, then make the next T spawn collide.
     play_state.board.grid[0][4] = (1, 1, 1)
@@ -77,3 +80,19 @@ def test_gameplay_flow_clears_line_and_persists_score(game_engine, tmp_path):
 
     send_key(engine, pygame.K_q)
     assert isinstance(engine.current_state, TitleState)
+
+
+def test_music_resumes_when_quitting_paused_game_to_title(game_engine):
+    engine = game_engine
+
+    send_key(engine, pygame.K_RETURN)
+    send_key(engine, pygame.K_1)
+    send_key(engine, pygame.K_ESCAPE)
+    assert isinstance(engine.current_state, PauseState)
+    assert not pygame.mixer.music.get_busy()
+
+    send_key(engine, pygame.K_DOWN)
+    send_key(engine, pygame.K_RETURN)
+
+    assert isinstance(engine.current_state, TitleState)
+    assert pygame.mixer.music.get_busy()
