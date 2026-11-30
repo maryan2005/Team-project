@@ -218,3 +218,4 @@ Architecture Document: Add your architecture document link.
 Design Document: Add your design document link.
 Project Documentation: Add your documentation link.
 Canvas link: https://nku.instructure.com/courses/91834/modules/items/4231102
+Final presentation: https://docs.google.com/presentation/d/1FTccWBLzMDq6v31BlEbGRYcDyEecvZwh_kUAzywh-uY/edit
