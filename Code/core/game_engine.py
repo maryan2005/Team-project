@@ -12,6 +12,9 @@ class GameEngine:
     state transitions, and globally available configurations.
     """
 
+    line_clear_sound: pygame.mixer.Sound
+    block_snap_sound: pygame.mixer.Sound
+
     def __init__(
         self,
         width: int = 800,
@@ -47,6 +50,10 @@ class GameEngine:
         pygame.mixer.music.load(str(music_path))
         pygame.mixer.music.set_volume(0.35)
         pygame.mixer.music.play(-1)
+        sound_path = Path(__file__).resolve().parents[2] / "Audio" / "line-clear.mp3"
+        self.line_clear_sound = pygame.mixer.Sound(str(sound_path))
+        snap_sound_path = Path(__file__).resolve().parents[2] / "Audio" / "block-snap.mp3"
+        self.block_snap_sound = pygame.mixer.Sound(str(snap_sound_path))
 
         self.settings_manager.load_settings()
         

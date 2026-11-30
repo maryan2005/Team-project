@@ -53,7 +53,7 @@ class PlayState(GameState):
     """
 
     SOFT_DROP_INTERVAL: float = 0.05
-    LOCK_DELAY_SECONDS: float = 0.5
+    LOCK_DELAY_SECONDS: float = 0.2
     MAX_LOCK_DELAY_RESETS: int = 15
 
     def __init__(self, engine: "GameEngine", difficulty: str = "normal") -> None:
@@ -213,9 +213,12 @@ class PlayState(GameState):
         and spawns next figure from queue.
         """
         self.board.lock_piece(self.active_piece)
+        self.engine.block_snap_sound.play()
         lines_cleared = self.board.clear_full_lines()
         # Always report the lock, even with 0 lines, so a combo can reset
         self.score_manager.process_line_clear(lines_cleared)
+        if lines_cleared > 0:
+            self.engine.line_clear_sound.play()
 
         self.spawn_next_piece()
 

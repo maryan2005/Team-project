@@ -1,3 +1,5 @@
+from unittest.mock import Mock
+
 import pygame
 import pytest
 
@@ -67,9 +69,13 @@ def test_gameplay_flow_clears_line_and_persists_score(game_engine, tmp_path):
             play_state.board.grid[play_state.board.height - 1][column] = (1, 1, 1)
     play_state.active_piece = Piece("O", x=3, y=0)
     play_state.next_piece = Piece("T", x=3, y=0)
+    engine.line_clear_sound = Mock()
+    engine.block_snap_sound = Mock()
 
     send_key(engine, pygame.K_SPACE)
 
+    engine.block_snap_sound.play.assert_called_once_with()
+    engine.line_clear_sound.play.assert_called_once_with()
     assert isinstance(engine.current_state, GameOverState)
     assert engine.current_state.final_score == 136
     assert engine.current_state.lines_cleared == 1
