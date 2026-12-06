@@ -34,20 +34,20 @@ class GameOverState(GameState):
 
     def draw(self, surface: pygame.Surface) -> None:
         """Draws the game over screen: title, score, high score message, top 5, controls."""
-        surface.fill((255, 255, 255))
+        surface.fill(self.engine.settings_manager.colors["screen"])
         center_x = surface.get_width() // 2
 
         self.draw_text(surface, "Game Over", self.title_font, (255, 125, 0), center_x, 80)
         self.draw_text(surface, f"Score: {self.final_score}   Lines: {self.lines_cleared}",
-                       self.font, (0, 0, 0), center_x, 160)
+                       self.font, (235, 235, 245), center_x, 160)
         if self.is_high_score:
             self.draw_text(surface, "New High Score!", self.font, (255, 165, 0), center_x, 205)
 
-        self.draw_text(surface, "Top 5", self.font, (0, 0, 0), center_x, 270)
+        self.draw_text(surface, "Top 5", self.font, (235, 235, 245), center_x, 270)
         for rank, text in enumerate(self.leaderboard_lines(), start=1):
-            self.draw_text(surface, f"{rank}. {text}", self.font, (80, 80, 80), center_x, 270 + rank * 40)
+            self.draw_text(surface, f"{rank}. {text}", self.font, (170, 170, 190), center_x, 270 + rank * 40)
 
-        self.draw_text(surface, "R: restart    Q: title", self.font, (0, 0, 0), center_x, 540)
+        self.draw_text(surface, "R: restart    Q: title", self.font, (235, 235, 245), center_x, 540)
 
     def leaderboard_lines(self) -> List[str]:
         """One line per saved game: score, difficulty, and level when known."""
