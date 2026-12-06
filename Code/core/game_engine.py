@@ -48,7 +48,6 @@ class GameEngine:
 
         music_path = Path(__file__).resolve().parents[2] / "Audio" / "royalty-free-8bit.mp3"
         pygame.mixer.music.load(str(music_path))
-        pygame.mixer.music.set_volume(0.35)
         pygame.mixer.music.play(-1)
         sound_path = Path(__file__).resolve().parents[2] / "Audio" / "line-clear.mp3"
         self.line_clear_sound = pygame.mixer.Sound(str(sound_path))
@@ -56,6 +55,7 @@ class GameEngine:
         self.block_snap_sound = pygame.mixer.Sound(str(snap_sound_path))
 
         self.settings_manager.load_settings()
+        pygame.mixer.music.set_volume(self.settings_manager.get_volume() / 2)
         
         # Safely set default starting state after hardware is ready
         self.change_state(TitleState(self))
@@ -85,8 +85,7 @@ class GameEngine:
         if self.screen is None:
             return
 
-        # Clear screen with black background default
-        self.screen.fill((0, 0, 0))
+        self.screen.fill(self.settings_manager.colors["screen"])
 
         if self.current_state:
             self.current_state.draw(self.screen)

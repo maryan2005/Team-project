@@ -72,7 +72,13 @@ class PlayState(GameState):
         self.score_manager: IScoreManager = GuidelineScoreManager(FileHighScoreRepository(), difficulty=difficulty)
         self.challenge_manager: IChallengeManager = StandardChallengeManager()
         self.board_renderer: BoardRenderer = BoardRenderer(cell_size=20, grid_offset_x=100, grid_offset_y=60)
+        colors = self.engine.settings_manager.colors
+        self.board_renderer.background = colors["board"]
+        self.board_renderer.grid_color = colors["grid"]
+        self.board_renderer.text_color = colors["text"]
         self.stats_panel: StatsPanel = StatsPanel()
+        self.stats_panel.label_color = colors["label"]
+        self.stats_panel.value_color = colors["text"]
         self.saved_high_score: int = max(self.score_manager.get_leaderboard(), default=0)
 
         # Seconds since the piece last fell, and whether Down is held
