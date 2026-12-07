@@ -6,6 +6,9 @@ if TYPE_CHECKING:
     from core.game_engine import GameEngine
 
 
+BLOCK_COLORS = ((0, 240, 240), (240, 160, 0), (240, 240, 0), (0, 240, 0), (160, 0, 240), (240, 0, 0), (0, 100, 255))
+
+
 class TitleState(GameState):
     """Concrete implementation of GameState representing the main title menu.
     Handles user menu navigation and initiates transitions to play or settings states.
@@ -66,6 +69,12 @@ class TitleState(GameState):
         elif self.selected_option == "Quit":
             self.engine.quit()
 
+    def draw_panel(self, surface: pygame.Surface, rect: pygame.Rect) -> None:
+        """Draws a navy panel with a double blue border."""
+        pygame.draw.rect(surface, (20, 30, 90), rect, border_radius=6)
+        pygame.draw.rect(surface, (60, 110, 230), rect, 4, border_radius=6)
+        pygame.draw.rect(surface, (110, 160, 255), rect.inflate(-14, -14), 1, border_radius=4)
+
     def update(self, delta_time: float) -> None:
         """Updates menu animations or idle state timers if needed."""
         pass
@@ -76,9 +85,18 @@ class TitleState(GameState):
         screen_height = surface.get_height()
 
         # 1. Render Main Title
-        title_surface = self.title_font.render(self.engine.title, True, self.TITLE_COLOR)
-        title_rect = title_surface.get_rect(center=(screen_width // 2, screen_height // 4))
-        surface.blit(title_surface, title_rect)
+        self.draw_panel(surface, pygame.Rect(0, 0, 460, 120).move(screen_width // 2 - 230, screen_height // 4 - 60))
+        self.draw_panel(surface, pygame.Rect(0, 0, 320, 190).move(screen_width // 2 - 160, screen_height // 2 - 35))
+
+        letters = [self.title_font.render(ch, True, BLOCK_COLORS[i % len(BLOCK_COLORS)])
+                   for i, ch in enumerate(self.engine.title)]
+        shadows = [self.title_font.render(ch, True, (0, 0, 0)) for ch in self.engine.title]
+        x = (screen_width - sum(letter.get_width() for letter in letters)) // 2
+        y = screen_height // 4 - letters[0].get_height() // 2
+        for letter, shadow in zip(letters, shadows):
+            surface.blit(shadow, (x + 3, y + 3))
+            surface.blit(letter, (x, y))
+            x += letter.get_width()
 
         # 2. Render Menu Options
         start_y = screen_height // 2

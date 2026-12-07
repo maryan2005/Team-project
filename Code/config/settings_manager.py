@@ -1,6 +1,18 @@
 import json
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Optional, Tuple
+
+Color = Tuple[int, int, int]
+
+
+THEMES: Dict[str, Dict[str, Color]] = {
+    "Classic": {"screen": (0, 0, 0), "board": (0, 0, 0), "grid": (38, 38, 56),
+                "text": (235, 235, 245), "label": (150, 150, 170)},
+    "Ocean": {"screen": (8, 22, 48), "board": (3, 10, 28), "grid": (24, 52, 92),
+              "text": (225, 240, 255), "label": (130, 165, 205)},
+    "Forest": {"screen": (8, 30, 18), "board": (3, 16, 9), "grid": (24, 68, 40),
+               "text": (225, 248, 228), "label": (130, 180, 140)},
+}
 
 
 class SettingsManager:
@@ -22,6 +34,12 @@ class SettingsManager:
         }
         self._das_delay: float = 0.15
         self._arr_rate: float = 0.05
+        self.theme: str = "Classic"
+
+    @property
+    def colors(self) -> Dict[str, Color]:
+        """Returns the screen, board, grid, text, and label colors of the selected theme."""
+        return THEMES[self.theme]
 
     @property
     def das_delay(self) -> float:
@@ -81,6 +99,10 @@ class SettingsManager:
         ):
             self._arr_rate = float(arr_rate)
 
+        theme = data.get("theme")
+        if theme in THEMES:
+            self.theme = theme
+
     def save_settings(self) -> None:
         """Persists current settings to disk in JSON format."""
         data = {
@@ -88,6 +110,7 @@ class SettingsManager:
             "key_bindings": self._key_bindings,
             "das_delay": self._das_delay,
             "arr_rate": self._arr_rate,
+            "theme": self.theme,
         }
         settings_path = Path(self._file_path)
         settings_path.parent.mkdir(parents=True, exist_ok=True)

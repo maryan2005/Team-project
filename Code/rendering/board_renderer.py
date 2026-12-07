@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import List, Optional, Tuple
 import pygame
 from domain.board import Board
 from domain.piece import Piece
@@ -11,11 +11,17 @@ class BoardRenderer:
         self.cell_size: int = cell_size
         self.grid_offset_x: int = grid_offset_x
         self.grid_offset_y: int = grid_offset_y
+        self.background = (0, 0, 0)
+        self.grid_color = (38, 38, 56)
+        self.text_color = (235, 235, 245)
         self.preview_font: pygame.font.Font = pygame.font.SysFont("Calibri", 20, bold=True)
 
     def render_board(self, surface: pygame.Surface, board: Board) -> None:
         """Draws the grid background, cell outlines, and locked blocks."""
-        surface.fill((255, 255, 255))  # White background matching tetris_ver2
+        board_rect = pygame.Rect(self.grid_offset_x, self.grid_offset_y,
+                                 self.cell_size * board.width, self.cell_size * board.height)
+        pygame.draw.rect(surface, self.background, board_rect)
+        pygame.draw.rect(surface, (200, 200, 215), board_rect.inflate(6, 6), 3)
 
         for i in range(board.height):
             for j in range(board.width):
@@ -26,7 +32,7 @@ class BoardRenderer:
                     self.cell_size,
                     self.cell_size,
                 ]
-                pygame.draw.rect(surface, (128, 128, 128), cell_rect, 1)
+                pygame.draw.rect(surface, self.grid_color, cell_rect, 1)
 
                 # Locked block fill
                 color = board.grid[i][j]
@@ -37,7 +43,18 @@ class BoardRenderer:
                         self.cell_size - 2,
                         self.cell_size - 1,
                     ]
-                    pygame.draw.rect(surface, color, block_rect)
+                    self._block(surface, color, block_rect)
+
+    def _block(self, surface: pygame.Surface, color: Tuple[int, int, int], rect: List[int]) -> None:
+        """Draws one block with a light top-left edge and a dark bottom-right edge."""
+        pygame.draw.rect(surface, color, rect)
+        x, y, w, h = rect
+        light = tuple(min(255, c + 70) for c in color)
+        dark = tuple(max(0, c - 70) for c in color)
+        pygame.draw.line(surface, light, (x, y), (x + w - 1, y))
+        pygame.draw.line(surface, light, (x, y), (x, y + h - 1))
+        pygame.draw.line(surface, dark, (x, y + h - 1), (x + w - 1, y + h - 1))
+        pygame.draw.line(surface, dark, (x + w - 1, y), (x + w - 1, y + h - 1))
 
     def render_piece(self, surface: pygame.Surface, piece: Piece, is_ghost: bool = False) -> None:
         """Renders a solid active piece or an outlined ghost piece."""
@@ -51,7 +68,7 @@ class BoardRenderer:
             if is_ghost:
                 pygame.draw.rect(surface, piece.color, block_rect, 2)
             else:
-                pygame.draw.rect(surface, piece.color, block_rect)
+                self._block(surface, piece.color, block_rect)
 
     def render_hold_and_next(self, surface: pygame.Surface, held_piece: Optional[Piece], next_piece: Piece) -> None:
         """Draws the held and upcoming pieces in panels beside the playfield."""
@@ -69,7 +86,8 @@ class BoardRenderer:
         panel_x: int,
         panel_width: int,
     ) -> None:
-        label_surface = self.preview_font.render(label, True, (0, 0, 0))
+        pygame.draw.rect(surface, self.grid_color, (panel_x - 6, self.grid_offset_y - 6, panel_width + 12, 114), 2)
+        label_surface = self.preview_font.render(label, True, self.text_color)
         surface.blit(label_surface, (panel_x, self.grid_offset_y))
         if piece is None:
             return
