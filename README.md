@@ -220,3 +220,5 @@ Project Documentation: Add your documentation link.
 Canvas link: https://nku.instructure.com/courses/91834/modules/items/4231102
 Final presentation: https://drive.google.com/file/d/1B9QIWTl3ITlzOKJguDmtMUAw8WQ_HkzQ/view
 Demo video: https://github.com/maryan2005/Team-project/blob/main/Demo/Team-Yellow-Demo.mp4
+Final presentation, PowerPoint: https://github.com/maryan2005/Team-project/blob/main/Presentations/Team_Yellow_Tetris.pptx
+Final presentation, PDF: https://github.com/maryan2005/Team-project/blob/main/Presentations/Team_Yellow_Tetris.pdf
